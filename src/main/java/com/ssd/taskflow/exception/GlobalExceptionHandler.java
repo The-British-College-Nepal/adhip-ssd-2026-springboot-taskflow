@@ -18,7 +18,7 @@ import java.util.Map;
  *  - Handle TaskNotFoundException & ProjectNotFoundException -> HTTP 404 Not Found
  *  - Handle MethodArgumentNotValidException -> HTTP 400 Bad Request with field validation details
  *
- * TODO (Step 6):
+ * Step 6:
  *  - Handle TaskAlreadyClaimedException & ObjectOptimisticLockingFailureException -> HTTP 409 Conflict
  */
 @RestControllerAdvice
@@ -50,7 +50,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({TaskAlreadyClaimedException.class, ObjectOptimisticLockingFailureException.class})
     public ResponseEntity<Map<String, Object>> handleConflict(Exception ex) {
-        // TODO (Step 6): Returns 409 Conflict when two users race to claim the same task
+        // Returns 409 Conflict when two users race to claim the same task
         return buildError(HttpStatus.CONFLICT, ex.getMessage());
     }
 

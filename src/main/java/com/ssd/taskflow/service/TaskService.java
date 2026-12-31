@@ -3,6 +3,7 @@ package com.ssd.taskflow.service;
 import com.ssd.taskflow.dto.CreateTaskRequest;
 import com.ssd.taskflow.dto.TaskResponse;
 import com.ssd.taskflow.exception.ProjectNotFoundException;
+import com.ssd.taskflow.exception.TaskAlreadyClaimedException;
 import com.ssd.taskflow.exception.TaskNotFoundException;
 import com.ssd.taskflow.model.Project;
 import com.ssd.taskflow.model.Task;
@@ -19,7 +20,7 @@ import java.util.List;
  *
  * Uses Constructor Injection (recommended over @Autowired field injection!).
  *
- * Students will implement these methods step-by-step:
+ * Methods by lab step:
  *  - Step 2: createTask, getAllTasks, getTaskById, updateTask, deleteTask
  *  - Step 3: link Task to Project (projectId), filter by status, getTasksByProject
  *  - Step 6: claimTask (reproduce the race condition, then fix with @Version!)
@@ -85,15 +86,13 @@ public class TaskService {
 
     @Transactional
     public TaskResponse claimTask(Long taskId, String username) {
-        // TODO (Step 6 — RACE CONDITION LAB):
-        // 1. Load the task by id (throw TaskNotFoundException if missing).
-        // 2. If task.getAssignedTo() != null, throw new TaskAlreadyClaimedException(taskId, task.getAssignedTo()).
-        // 3. Set task.setAssignedTo(username) and task.setStatus(TaskStatus.IN_PROGRESS).
-        // 4. Save and flush (taskRepository.saveAndFlush(task)) and return TaskResponse.from(saved).
-        //
-        // EXPERIMENT: Run Step6RaceConditionTest BEFORE adding @Version to Task.java — watch it FAIL!
-        // Then add @Version to Task.java and re-run — watch Optimistic Locking save the day!
-        throw new UnsupportedOperationException("TODO (Step 6): Implement claimTask()");
+        Task task = findTask(taskId);
+        if (task.getAssignedTo() != null) {
+            throw new TaskAlreadyClaimedException(taskId, task.getAssignedTo());
+        }
+        task.setAssignedTo(username);
+        task.setStatus(TaskStatus.IN_PROGRESS);
+        return TaskResponse.from(taskRepository.saveAndFlush(task));
     }
 
     private Task findTask(Long id) {
