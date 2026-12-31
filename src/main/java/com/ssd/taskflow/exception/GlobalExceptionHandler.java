@@ -14,7 +14,7 @@ import java.util.Map;
 /**
  * Centralized API Error Handler.
  *
- * TODO (Step 2):
+ * Step 2:
  *  - Handle TaskNotFoundException & ProjectNotFoundException -> HTTP 404 Not Found
  *  - Handle MethodArgumentNotValidException -> HTTP 400 Bad Request with field validation details
  *
@@ -26,7 +26,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TaskNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handleTaskNotFound(TaskNotFoundException ex) {
-        // TODO (Step 2): Return HTTP 404 with a structured JSON body (timestamp, status, error, message)
         return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
