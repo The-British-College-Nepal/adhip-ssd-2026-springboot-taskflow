@@ -8,7 +8,7 @@ import java.time.LocalDate;
  *
  * Step 2: Used for CRUD operations.
  * Step 3: Persisted in H2 with @ManyToOne relationship to Project.
- * Step 6: Add @Version optimistic locking to prevent the concurrent claimTask() race condition!
+ * Step 6: @Version optimistic locking prevents the concurrent claimTask() race condition!
  */
 @Entity
 @Table(name = "tasks")
@@ -40,9 +40,9 @@ public class Task {
     @JoinColumn(name = "project_id")
     private Project project;
 
-    // TODO (Step 6): Add @Version here to enable JPA Optimistic Locking!
-    // @Version
-    // private Long version;
+    /** Optimistic locking: a stale update matches no row, so only one concurrent claim can win. */
+    @Version
+    private Long version;
 
     public Task() {
     }
