@@ -2,7 +2,9 @@ package com.ssd.taskflow.service;
 
 import com.ssd.taskflow.dto.CreateTaskRequest;
 import com.ssd.taskflow.dto.TaskResponse;
+import com.ssd.taskflow.exception.ProjectNotFoundException;
 import com.ssd.taskflow.exception.TaskNotFoundException;
+import com.ssd.taskflow.model.Project;
 import com.ssd.taskflow.model.Task;
 import com.ssd.taskflow.model.TaskStatus;
 import com.ssd.taskflow.repository.ProjectRepository;
@@ -36,6 +38,7 @@ public class TaskService {
     @Transactional
     public TaskResponse createTask(CreateTaskRequest request) {
         Task task = new Task(request.title(), request.description(), request.status(), request.dueDate());
+        task.setProject(findProject(request.projectId()));
         return TaskResponse.from(taskRepository.save(task));
     }
 
@@ -56,6 +59,7 @@ public class TaskService {
         task.setTitle(request.title());
         task.setDescription(request.description());
         task.setDueDate(request.dueDate());
+        task.setProject(findProject(request.projectId()));
         // status is a non-null column, so omitting it keeps the current value
         if (request.status() != null) {
             task.setStatus(request.status());
@@ -73,9 +77,10 @@ public class TaskService {
 
     @Transactional(readOnly = true)
     public List<TaskResponse> getTasksByProject(Long projectId) {
-        // TODO (Step 3):
-        // Verify project exists (or throw ProjectNotFoundException), then return taskRepository.findByProjectId(projectId).
-        throw new UnsupportedOperationException("TODO (Step 3): Implement getTasksByProject()");
+        if (!projectRepository.existsById(projectId)) {
+            throw new ProjectNotFoundException(projectId);
+        }
+        return taskRepository.findByProjectId(projectId).stream().map(TaskResponse::from).toList();
     }
 
     @Transactional
@@ -93,5 +98,13 @@ public class TaskService {
 
     private Task findTask(Long id) {
         return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
+    }
+
+    /** projectId is optional: null means the task belongs to no project. */
+    private Project findProject(Long projectId) {
+        if (projectId == null) {
+            return null;
+        }
+        return projectRepository.findById(projectId).orElseThrow(() -> new ProjectNotFoundException(projectId));
     }
 }

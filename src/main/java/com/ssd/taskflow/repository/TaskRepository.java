@@ -9,10 +9,6 @@ import java.util.List;
 /**
  * Step 3: Derived Query Methods.
  * Spring Data JPA parses the method name into SQL automatically!
- *
- * TODO (Step 3):
- *  - Add findByStatus(TaskStatus status)
- *  - Add findByProjectId(Long projectId)
  */
 public interface TaskRepository extends JpaRepository<Task, Long> {
 
