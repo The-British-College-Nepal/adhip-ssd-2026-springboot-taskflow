@@ -50,7 +50,6 @@ public class ProjectController {
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProject(@PathVariable Long id) {
-        // TODO (Step 5): Verify project exists (throw ProjectNotFoundException if not), then deleteById(id)
         if (!projectRepository.existsById(id)) {
             throw new ProjectNotFoundException(id);
         }
